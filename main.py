@@ -40,17 +40,18 @@ vectorizer = TfidfVectorizer(
     stop_words='english'
 )
 
-# loading vectorizer 
+# loading vectorizer (it must be the same one the saved model was trained with)
 if os.path.exists(VECTORIZER_PATH):
     with open(VECTORIZER_PATH, 'rb') as f:
         vectorizer = pickle.load(f)
+    X_train = vectorizer.transform(train_df['text']).todense()
+else:
+    X_train = vectorizer.fit_transform(train_df['text']).todense()
+    with open(VECTORIZER_PATH, 'wb') as f:
+        pickle.dump(vectorizer, f)
 
-X_train = vectorizer.fit_transform(train_df['text']).todense()
 X_val = vectorizer.transform(val_df['text']).todense()
 X_test = vectorizer.transform(test_df['text']).todense()
-
-with open(VECTORIZER_PATH, 'wb') as f:
-    pickle.dump(vectorizer, f) 
 
 Y_train = train_df['answer'].values
 Y_val = val_df['answer'].values
